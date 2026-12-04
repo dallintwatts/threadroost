@@ -106,14 +106,21 @@ This is my own notebook. Copy text faithfully and don't rephrase it. If a turn i
   document.querySelectorAll("button.copy").forEach(function (b) {
     b.addEventListener("click", function () { copy(b.getAttribute("data-for"), b); });
   });
+  // A query, hash, http scheme or extra path must not become the address behind Copy.
+  function connectorUrl(raw) {
+    var placeholder = "https://<your-worker>.<your-subdomain>.workers.dev/mcp";
+    var v = String(raw || "").trim().replace(/[?#].*$/, "").replace(/\/+$/, "").replace(/\/mcp$/, "");
+    if (v && !/^https?:\/\//.test(v)) v = "https://" + v;
+    if (!v) return { url: placeholder, error: "" };
+    if (/^http:\/\//.test(v)) return { url: placeholder, error: "Use the https:// address. Cloudflare Workers always have one." };
+    if (!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(v)) return { url: placeholder, error: "That doesn't look like a Worker address. It should look like https://threadroost-xxxxxx.your-subdomain.workers.dev" };
+    return { url: v + "/mcp", error: "" };
+  }
   var input = document.getElementById("worker");
   input.addEventListener("input", function () {
-    var v = input.value.trim().replace(/\/+$/, "").replace(/\/mcp$/, "");
-    if (v && !/^https?:\/\//.test(v)) v = "https://" + v;
-    var err = document.getElementById("werr"); err.textContent = "";
-    if (/^http:\/\//.test(v)) { err.textContent = "Use the https:// address. Cloudflare Workers always have one."; }
-    else if (v && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(v)) { err.textContent = "That doesn't look like a Worker address. It should look like https://threadroost-xxxxxx.your-subdomain.workers.dev"; }
-    document.getElementById("mcp").textContent = v ? v + "/mcp" : "https://<your-worker>.<your-subdomain>.workers.dev/mcp";
+    var out = connectorUrl(input.value);
+    document.getElementById("werr").textContent = out.error;
+    document.getElementById("mcp").textContent = out.url;
   });
 })();
 </script>

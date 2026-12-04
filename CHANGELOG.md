@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased (2026-12-04)
+- Docs (TR-DOC-3): the setup helper's connector URL field no longer offers a broken address to copy. A query string or hash is ignored, and an http address or one with an extra path stays on the placeholder while the error shows. docs.test "TR-DOC-3".
+
 ## Unreleased (2026-10-27)
 - Bootstrap (TR-TPL-13): re-pin the three skills to merge `4a643d1` (#28). INSTALL, README and the setup helper name that commit.
 - Template (TR-TPL-13): on a clean account, yes installed the three skills but the reply was only "Installed." and it turned on `courier-inbox` and `threadroost-catchup` (every 10 minutes). getting-started asked the owner to approve both routine cards in that same reply, and the TRPIN rule re-hashed without requiring the skill names and the checksum result in chat. The install reply now names the three skills and says checksums matched, or the failure sentence after one retry. Both routines are still created if missing, and they stay paused until the webhook step, which is the first time either may run. docs.test "TR-TPL-13". Skill pins point at `4a643d1`.
