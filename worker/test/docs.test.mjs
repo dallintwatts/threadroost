@@ -11,6 +11,27 @@ const htmlPath = path.join(root, "docs/index.html");
 const have = fs.existsSync(readmePath) && fs.existsSync(htmlPath);
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
+test("TR-DOC-3: the setup helper only puts a valid connector URL in the copy box", { skip: !have && "docs not present" }, () => {
+  const html = fs.readFileSync(htmlPath, "utf8");
+  const m = /function connectorUrl\(raw\) \{[\s\S]*?\n  \}/.exec(html);
+  assert.ok(m, "connectorUrl is in the setup helper script");
+  const connectorUrl = new Function(`${m[0]}; return connectorUrl;`)();
+  const ph = "https://<your-worker>.<your-subdomain>.workers.dev/mcp";
+  const ok = "https://threadroost-abc.my-subdomain.workers.dev";
+  assert.deepEqual(connectorUrl(""), { url: ph, error: "" });
+  assert.equal(connectorUrl(ok).url, `${ok}/mcp`);
+  assert.equal(connectorUrl(`${ok}/mcp`).url, `${ok}/mcp`);
+  assert.equal(connectorUrl(`${ok}/mcp/`).url, `${ok}/mcp`);
+  assert.equal(connectorUrl(`${ok}/mcp?from=email`).url, `${ok}/mcp`);
+  assert.equal(connectorUrl("threadroost-abc.my-subdomain.workers.dev").url, `${ok}/mcp`);
+  const extraPath = connectorUrl(`${ok}/health`);
+  assert.equal(extraPath.url, ph, "an extra path must not be copied as the connector URL");
+  assert.match(extraPath.error, /doesn't look like a Worker address/);
+  const http = connectorUrl("http://threadroost-abc.my-subdomain.workers.dev");
+  assert.equal(http.url, ph, "http must not be copied");
+  assert.match(http.error, /https:\/\//);
+});
+
 test("docs page blocks match README blocks", { skip: !have && "docs not present" }, () => {
   const readme = fs.readFileSync(readmePath, "utf8");
   const html = fs.readFileSync(htmlPath, "utf8");
