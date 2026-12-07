@@ -15,3 +15,10 @@ The TRPIN rule is at the 300-character cap, so "Never retype" stays in the descr
 Test: `worker/test/docs.test.mjs` "TR-TPL-13". It fails on the old "Installed." opener and on "Please approve both routine cards" in the install step.
 
 Re-pin: memories point at `4a643d1399db2504b6e59eb93155b18622b47a97` (#28). Paste the six memory blocks, `bot/template-description.md`, and `bot/template-getting-started.md` into the template. Do not publish the marketplace template from an agent.
+
+## TR-DOC-3 · the setup helper copy box could build a broken connector URL (2026-12-04, PR #30, merged ef61cd1)
+- **Symptom:** the setup helper copy box could build broken connector URLs like `…/mcp?from=email/mcp`, `/health/mcp` and `http://` URLs. Typing `https://name.sub.workers.dev/mcp?from=email` produced `https://name.sub.workers.dev/mcp?from=email/mcp`. A path such as `/health` became `/health/mcp`. An `http://` address was copied as `http://…/mcp` while the page also said to use https.
+- **Root cause:** the field always appended `/mcp`, including when the address was not a bare https origin.
+- **Fix:** PR #30 (merged 2026-12-04 as `ef61cd1`). The helper now drops a query string or hash before checking the address. If the address is `http`, or it still has a path other than `/mcp`, the copy box stays on the placeholder and the existing error stays visible. A normal `https://<worker>.<subdomain>.workers.dev` address, with or without a trailing `/mcp`, still becomes `…/mcp`.
+- **Regression test:** `worker/test/docs.test.mjs` "TR-DOC-3: the setup helper only puts a valid connector URL in the copy box", included in `npm run test:setup`. PR #30 body: `test:setup` 31/0, `npm test` 77/0.
+- **Status:** fixed
